@@ -1,10 +1,4 @@
-# Copyright 2021 D2iQ, Inc. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
 name: codeql
-on:
-  schedule:
-    - cron: '32 21 * * 2'
 defaults:
   run:
     shell: bash
@@ -22,19 +16,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ['go']
+        language:
+        - go
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@97c34c320a23709ce7144dcb00697f21d5157ec8 # v3
-        with:
-          languages: ${{ matrix.language }}
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Build
-        run: devbox run -- task build:snapshot
-      - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@97c34c320a23709ce7144dcb00697f21d5157ec8 # v3
+    - name: Checkout repository
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@97c34c320a23709ce7144dcb00697f21d5157ec8
+      with:
+        languages: ${{ matrix.language }}
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Build
+      run: devbox run -- task build:snapshot
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@97c34c320a23709ce7144dcb00697f21d5157ec8
+'on':
+  workflow_dispatch: null

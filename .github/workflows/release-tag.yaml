@@ -1,12 +1,4 @@
-# Copyright 2021 D2iQ, Inc. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
 name: release
-on:
-  workflow_dispatch:
-  push:
-    tags:
-      - v*
 permissions:
   contents: write
   packages: write
@@ -17,15 +9,17 @@ jobs:
   release-tag:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-        with:
-          ref: ${{ github.ref }}
-          fetch-depth: 0
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Release
-        run: devbox run -- task build:release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        ref: ${{ github.ref }}
+        fetch-depth: 0
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Release
+      run: devbox run -- task build:release
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+'on':
+  workflow_dispatch: null

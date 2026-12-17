@@ -1,18 +1,4 @@
-# Copyright 2021 D2iQ, Inc. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
 name: build-on-macos
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    branches:
-      - main
 defaults:
   run:
     shell: bash
@@ -20,19 +6,23 @@ jobs:
   build-and-run:
     runs-on: macos-13
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-        with:
-          fetch-depth: 0
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-        env:
-          NIX_USER_COUNT: 4
-      - name: Build
-        run: |
-          GORELEASER_PLATFORMS='"darwin_amd64"' devbox run -- task build:release-unpublished
-      - name: Run binary
-        run: |
-          ./dist/mindthegap_darwin_amd64_v1/mindthegap
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        fetch-depth: 0
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+      env:
+        NIX_USER_COUNT: 4
+    - name: Build
+      run: 'GORELEASER_PLATFORMS=''"darwin_amd64"'' devbox run -- task build:release-unpublished
+
+        '
+    - name: Run binary
+      run: './dist/mindthegap_darwin_amd64_v1/mindthegap
+
+        '
+'on':
+  workflow_dispatch: null

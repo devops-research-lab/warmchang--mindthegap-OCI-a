@@ -1,11 +1,3 @@
-# Copyright 2021 D2iQ, Inc. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
-on:
-  pull_request_target:
-    types:
-      - labeled
-      - closed
 defaults:
   run:
     shell: bash
@@ -13,19 +5,15 @@ jobs:
   backport:
     name: Backport PR
     runs-on: ubuntu-22.04
-    if: |
-      github.event.pull_request.merged == true
-      && contains(github.event.pull_request.labels.*.name, 'auto-backport')
-      && (
-        (github.event.action == 'labeled' && github.event.label.name == 'auto-backport')
-        || (github.event.action == 'closed')
-      )
+    if: "github.event.pull_request.merged == true\n&& contains(github.event.pull_request.labels.*.name, 'auto-backport')\n&& (\n  (github.event.action == 'labeled' && github.event.label.name == 'auto-backport')\n  || (github.event.action == 'closed')\n)\n"
     steps:
-      - name: Backport Action
-        uses: sorenlouv/backport-github-action@ad888e978060bc1b2798690dd9d03c4036560947 # v9.5.1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          auto_backport_label_prefix: backport-to-
-      - name: Backport log
-        if: always()
-        run: cat /home/runner/.backport/backport.log
+    - name: Backport Action
+      uses: sorenlouv/backport-github-action@ad888e978060bc1b2798690dd9d03c4036560947
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        auto_backport_label_prefix: backport-to-
+    - name: Backport log
+      if: always()
+      run: cat /home/runner/.backport/backport.log
+'on':
+  workflow_dispatch: null

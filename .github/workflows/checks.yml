@@ -1,16 +1,4 @@
-# Copyright 2021 D2iQ, Inc. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
-
 name: checks
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
 permissions:
   contents: read
 defaults:
@@ -23,130 +11,150 @@ jobs:
       checks: write
       pull-requests: write
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Go cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
-      - name: Run unit tests
-        run: devbox run -- task test:unit
-      - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action/linux@afb2984f4d89672b2f9d9c13ae23d53779671984 # v2
-        if: always()
-        with:
-          check_name: "Unit test results"
-          files: |
-            junit-report.xml
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Go cache
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+      with:
+        path: '~/.cache/go-build
+
+          ~/go/pkg/mod
+
+          '
+        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+        restore-keys: '${{ runner.os }}-go-
+
+          '
+    - name: Run unit tests
+      run: devbox run -- task test:unit
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action/linux@afb2984f4d89672b2f9d9c13ae23d53779671984
+      if: always()
+      with:
+        check_name: Unit test results
+        files: 'junit-report.xml
+
+          '
   e2e-test:
     runs-on: ubuntu-22.04
     permissions:
       checks: write
       pull-requests: write
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-        with:
-          fetch-depth: 0
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392 # v3
-        with:
-          platforms: arm64
-      - name: Run e2e tests
-        run: devbox run -- task test:e2e
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TMPDIR: ${{ runner.temp }}
-      - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action/linux@afb2984f4d89672b2f9d9c13ae23d53779671984 # v2
-        if: always()
-        with:
-          check_name: "e2e test results"
-          files: |
-            junit-e2e.xml
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        fetch-depth: 0
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Set up QEMU
+      uses: docker/setup-qemu-action@29109295f81e9208d7d86ff1c6c12d2833863392
+      with:
+        platforms: arm64
+    - name: Run e2e tests
+      run: devbox run -- task test:e2e
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TMPDIR: ${{ runner.temp }}
+    - name: Publish Test Results
+      uses: EnricoMi/publish-unit-test-result-action/linux@afb2984f4d89672b2f9d9c13ae23d53779671984
+      if: always()
+      with:
+        check_name: e2e test results
+        files: 'junit-e2e.xml
+
+          '
   lint:
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Export golang and golangci-lint versions
-        id: versions
-        run: |
-          echo "golangci-lint=$(devbox run -- golangci-lint version --short)" >>"${GITHUB_OUTPUT}"
-          echo "golang=$(devbox run -- go version | grep -o "[[:digit:]]\+.[[:digit:]]\+\(.[[:digit:]]\+\)\?")" >>"${GITHUB_OUTPUT}"
-      - name: golangci-lint
-        uses: reviewdog/action-golangci-lint@f9bba13753278f6a73b27a56a3ffb1bfda90ed71 # v2
-        with:
-          fail_level: error
-          reporter: github-pr-review
-          golangci_lint_version: v${{ steps.versions.outputs.golangci-lint }}
-          go_version: v${{ steps.versions.outputs.golang }}
-      - name: golangci-lint-fmt
-        run: devbox run -- task go:fmt
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Export golang and golangci-lint versions
+      id: versions
+      run: 'echo "golangci-lint=$(devbox run -- golangci-lint version --short)" >>"${GITHUB_OUTPUT}"
+
+        echo "golang=$(devbox run -- go version | grep -o "[[:digit:]]\+.[[:digit:]]\+\(.[[:digit:]]\+\)\?")" >>"${GITHUB_OUTPUT}"
+
+        '
+    - name: golangci-lint
+      uses: reviewdog/action-golangci-lint@f9bba13753278f6a73b27a56a3ffb1bfda90ed71
+      with:
+        fail_level: error
+        reporter: github-pr-review
+        golangci_lint_version: v${{ steps.versions.outputs.golangci-lint }}
+        go_version: v${{ steps.versions.outputs.golang }}
+    - name: golangci-lint-fmt
+      run: devbox run -- task go:fmt
   lint-gha:
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: actionlint
-        uses: reviewdog/action-actionlint@6bd00ab832c9b5d4873f40a8b0c9501ac2df1b29 # v1
-        with:
-          fail_on_error: true
-          reporter: github-pr-review
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: actionlint
+      uses: reviewdog/action-actionlint@6bd00ab832c9b5d4873f40a8b0c9501ac2df1b29
+      with:
+        fail_on_error: true
+        reporter: github-pr-review
   pre-commit:
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - name: Go cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
-        with:
-          path: |
-            ~/.cache/go-build
-            ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
-      - name: Set up pre-commit cache
-        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-3|${{ hashFiles('.pre-commit-config.yaml') }}
-      - name: Run pre-commit
-        run: devbox run -- task pre-commit:run
-        env:
-          SKIP: no-commit-to-branch,golangci-lint,actionlint-system
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - name: Go cache
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+      with:
+        path: '~/.cache/go-build
+
+          ~/go/pkg/mod
+
+          '
+        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
+        restore-keys: '${{ runner.os }}-go-
+
+          '
+    - name: Set up pre-commit cache
+      uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+      with:
+        path: ~/.cache/pre-commit
+        key: pre-commit-3|${{ hashFiles('.pre-commit-config.yaml') }}
+    - name: Run pre-commit
+      run: devbox run -- task pre-commit:run
+      env:
+        SKIP: no-commit-to-branch,golangci-lint,actionlint-system
   govulncheck:
     runs-on: ubuntu-22.04
     steps:
-      - name: Check out code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
-      - name: Install devbox
-        uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218 # v0.12.0
-        with:
-          enable-cache: true
-      - id: govulncheck
-        run: devbox run -- task go:vulncheck
+    - name: Check out code
+      uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+    - name: Install devbox
+      uses: jetify-com/devbox-install-action@734088efddca47cf44ff8a09289c6d0e51b73218
+      with:
+        enable-cache: true
+    - id: govulncheck
+      run: devbox run -- task go:vulncheck
+'on':
+  push:
+    branches:
+    - main
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+  workflow_dispatch: null
