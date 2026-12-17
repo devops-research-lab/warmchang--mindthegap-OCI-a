@@ -8,7 +8,7 @@ jobs:
     if: "github.event.pull_request.merged == true\n&& contains(github.event.pull_request.labels.*.name, 'auto-backport')\n&& (\n  (github.event.action == 'labeled' && github.event.label.name == 'auto-backport')\n  || (github.event.action == 'closed')\n)\n"
     steps:
     - name: Backport Action
-      uses: sorenlouv/backport-github-action@ad888e978060bc1b2798690dd9d03c4036560947
+      uses: sorenlouv/backport-github-action@8a6c0381851f43f9f1fddc7303f0e9015eb57b62
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         auto_backport_label_prefix: backport-to-
